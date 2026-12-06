@@ -109,6 +109,14 @@ public class VulnerableController {
     @GetMapping("/exec")
     public Map<String, Object> executeCommand(@RequestParam String cmd) {
         Map<String, Object> response = new HashMap<>();
+
+        List<String> allowedCmds = new ArrayList<String>();
+        allowedCmds.add("/usr/bin/ls");
+        allowedCmds.add("/usr/bin/cat");
+
+        if(!allowedCmds.contains(cmd)){
+            response.put("failure", "This \'" + cmd + "\' is not permitted");
+        }
         try {
             // Vulnerable: User input directly in shell command
             Process process = Runtime.getRuntime().exec(cmd);
