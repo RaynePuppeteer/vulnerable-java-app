@@ -261,13 +261,34 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Insecure Deserialization (CWE-502)
+    public class SecureObjectInputStream extends ObjectInputStream {
+
+        private static final List<String> APPROVED_CLASSES = Arrays.asList(
+                Integer.class.getName(),
+                Number.class.getName(),
+                String.class.getName()
+        );
+
+        public SecureObjectInputStream(InputStream in) throws IOException {
+            super(in);
+        }
+
+        @Override
+        protected Class<?> resolveClass(ObjectStreamClass osc) throws IOException, ClassNotFoundException {
+            if (!APPROVED_CLASSES.contains(osc.getName())) {
+                throw new InvalidClassException("Unauthorized deserialization", osc.getName());
+            }
+            return super.resolveClass(osc);
+        }
+    }
+
     @PostMapping("/deserialize")
     public Map<String, Object> deserialize(@RequestBody byte[] data) {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: Deserializing untrusted data
             ByteArrayInputStream bis = new ByteArrayInputStream(data);
-            ObjectInputStream ois = new ObjectInputStream(bis);
+            ObjectInputStream ois = new SecureObjectInputStream(bis);
             Object obj = ois.readObject();
             ois.close();
 
