@@ -163,14 +163,43 @@ public class VulnerableController {
         return response;
     }
 
+ /*   */
+
+    private String getFileExtension(String fileName) {
+        String extension = "";
+        int i = fileName.lastIndexOf('.');
+        if (i > 0) {
+            extension = fileName.substring(i + 1);
+        }
+        return extension;
+    }
+
     // VULNERABILITY: Unrestricted File Upload (CWE-434)
+    private static String validExtensions = "png" + "jpg" + "txt" + "pdf";
     @PostMapping("/upload")
     public Map<String, Object> uploadFile(@RequestParam("file") String fileContent,
                                           @RequestParam("filename") String filename) {
         Map<String, Object> response = new HashMap<>();
         try {
+
             // Vulnerable: No file type validation, no size limits
-            String uploadPath = System.getProperty("user.dir") + "/uploads/" + filename;
+            String uploadPath = targetDirectory + filename;
+
+            File file = new File(uploadPath);
+
+            if(!file.toPath().normalize().startsWith(targetPath)){
+                response.put("error","Entry is outside of the target directory");
+                return response;
+            }
+
+            if (!validExtensions.contains(getFileExtension(filename))) {
+                response.put("error", "Invalid Extension");
+            }
+
+            if(fileContent.getBytes().length > 62914560 || fileContent.getBytes().length < 0){ //size limit is 60 Mb
+                response.put("error", "Invalid Size");
+            }
+
             Files.write(Paths.get(uploadPath), fileContent.getBytes());
 
             response.put("success", true);
