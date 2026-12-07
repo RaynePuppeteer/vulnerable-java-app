@@ -13,6 +13,7 @@ import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.sql.*;
@@ -137,12 +138,23 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Path Traversal (CWE-22)
+    private static String targetDirectory = System.getProperty("user.dir") + "/uploads/";
+    private static Path targetPath        = new File(targetDirectory).toPath().normalize();
+
     @GetMapping("/files")
     public Map<String, Object> getFile(@RequestParam String filename) {
         Map<String, Object> response = new HashMap<>();
         try {
             // Vulnerable: No sanitization of file path
-            String filePath = System.getProperty("user.dir") + "/uploads/" + filename;
+            String filePath = targetDirectory + filename;
+
+            File file = new File(filePath);
+
+            if(!file.toPath().normalize().startsWith(targetPath)){
+                response.put("error","Entry is outside of the target directory");
+                return response;
+            }
+
             String content = new String(Files.readAllBytes(Paths.get(filePath)));
             response.put("content", content);
         } catch (IOException e) {
