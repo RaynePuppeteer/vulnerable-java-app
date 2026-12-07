@@ -212,7 +212,7 @@ public class VulnerableController {
     }
 
     // VULNERABILITY: Cross-Site Scripting (XSS) (CWE-79)
-    @GetMapping("/search")
+    @GetMapping(value = "/search", produces = "text/plain")
     public String search(@RequestParam String query) {
         // Vulnerable: Reflects user input without sanitization
         return "<h1>Search Results for: " + query + "</h1>";
