@@ -411,7 +411,13 @@ public class VulnerableController {
     @GetMapping("/redirect")
     public void redirect(@RequestParam String url, HttpServletResponse response) throws IOException {
         // Vulnerable: No validation of redirect URL
-        response.sendRedirect(url);
+
+        List<String> allowedHosts = new ArrayList<String>();
+        allowedHosts.add("https://trusted1.example.com/");
+        allowedHosts.add("https://trusted2.example.com/");
+
+        if (allowedHosts.contains(url))
+            response.sendRedirect(url);
     }
 
     // VULNERABILITY: Information Disclosure through Error Messages (CWE-209)
