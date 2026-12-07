@@ -192,7 +192,7 @@ public class VulnerableController {
                 return response;
             }
 
-            if (!validExtensions.contains(getFileExtension(filename))) {
+            if (!validExtensions.contains(getFileExtension(new File(filename).getName()))) {
                 response.put("error", "Invalid Extension");
             }
 
