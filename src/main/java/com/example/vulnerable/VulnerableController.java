@@ -108,7 +108,7 @@ public class VulnerableController {
 
     // VULNERABILITY: Command Injection (CWE-78)
     @GetMapping("/exec")
-    public Map<String, Object> executeCommand(@RequestParam String cmd) {
+    public Map<String, Object> executeCommand(@RequestParam String cmd) throws InterruptedException {
         Map<String, Object> response = new HashMap<>();
 
         List<String> allowedCmds = new ArrayList<String>();
@@ -131,6 +131,8 @@ public class VulnerableController {
 
             response.put("success", true);
             response.put("output", output.toString());
+        } catch (InterruptedException e) {
+            throw e;
         } catch (Exception e) {
             response.put("error", e.getMessage());
         }
