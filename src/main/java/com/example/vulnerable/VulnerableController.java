@@ -403,10 +403,11 @@ public class VulnerableController {
     public Map<String, Object> getToken() {
         // Vulnerable: Random is not cryptographically secure
         Random random = new Random();
-        String token = "";
+        StringBuilder bld = new StringBuilder();
         for (int i = 0; i < 16; i++) {
-            token += (char) ('a' + random.nextInt(26));
+            bld.append('a' + random.nextInt(26));
         }
+        String token = bld.toString();
 
         Map<String, Object> response = new HashMap<>();
         response.put("token", token);
