@@ -426,12 +426,12 @@ public class VulnerableController {
             response.sendRedirect(url);
     }
 
-    // VULNERABILITY: Information Disclosure through Error Messages (CWE-209)
+    // VULNERABILITY: Information Disclosure through Error Messages (CWE-209) 
     @GetMapping("/error-test")
     public Map<String, Object> errorTest() {
         Map<String, Object> response = new HashMap<>();
         try {
-            throw new Exception("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
+            throw new IllegalStateException("Database connection failed: jdbc:mysql://admin:password@localhost:3306/mydb");
         } catch (Exception e) {
             // Vulnerable: Exposes sensitive information in error message
             response.put("error", e.getMessage());
